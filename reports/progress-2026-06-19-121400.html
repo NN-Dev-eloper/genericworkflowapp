@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflow Platform — Progress Report</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h1 { color: var(--accent); margin-bottom: 0.5rem; }
+    h2 { color: var(--text); margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    h3 { color: var(--text-muted); margin: 1.5rem 0 0.75rem; font-size: 1rem; }
+    .timestamp { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 2rem; }
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .status-draft { background: var(--warning); color: #000; }
+    .status-active { background: var(--accent); color: #000; }
+    .status-complete { background: var(--success); color: #000; }
+    .status-blocked { background: var(--danger); color: #fff; }
+    .status-not-started { background: var(--border); color: var(--text-muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--text-muted); font-weight: 500; }
+    .risk-high { color: var(--danger); font-weight: 600; }
+    .risk-medium-high { color: var(--warning); font-weight: 600; }
+    .risk-medium { color: var(--warning); }
+    .risk-low { color: var(--success); }
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1rem 0;
+    }
+    .phase-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .phase-title { font-size: 1.125rem; font-weight: 600; }
+    .phase-deliverable { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem; }
+    .progress-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 0.5rem 0 1rem;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s;
+    }
+    .decision-pending { color: var(--warning); }
+    .decision-resolved { color: var(--success); }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .summary-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+    .summary-label { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; }
+    code {
+      background: var(--surface);
+      padding: 0.125rem 0.375rem;
+      border-radius: 4px;
+      font-size: 0.875em;
+    }
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+    .critical-path {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-family: monospace;
+      font-size: 0.875rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>Workflow Platform — Progress Report</h1>
+  <p class="timestamp">Generated: 2026-06-19T12:14:00+08:00</p>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-value">44</div>
+      <div class="summary-label">Total Slices</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value">0</div>
+      <div class="summary-label">Completed</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value">0</div>
+      <div class="summary-label">In Progress</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-value">12</div>
+      <div class="summary-label">Blocking Decisions</div>
+    </div>
+  </div>
+
+  <!-- Current Status -->
+  <h2>Current Status</h2>
+  <p><strong>Phase:</strong> Planning complete, awaiting approval and clarifying decisions before implementation begins.</p>
+  <p><strong>Current Slice:</strong> None started — all plans in DRAFT status awaiting approval.</p>
+
+  <!-- Plan Status -->
+  <h2>Plan Status</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Plan</th>
+        <th>Status</th>
+        <th>Slices</th>
+        <th>Dependencies</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Access Control</td>
+        <td><span class="status-badge status-draft">Draft</span></td>
+        <td>10 slices (AC0-AC9)</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td>Entity Platform</td>
+        <td><span class="status-badge status-draft">Draft</span></td>
+        <td>11 slices (0-10)</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td>Workflows</td>
+        <td><span class="status-badge status-draft">Draft</span></td>
+        <td>11 slices (W0-W10)</td>
+        <td>Entity Platform (Slices 0-4)</td>
+      </tr>
+      <tr>
+        <td>Views & Forms</td>
+        <td><span class="status-badge status-draft">Draft</span></td>
+        <td>11 slices (VF0-VF10)</td>
+        <td>Entity Platform (Slices 0-6), Workflows (W1, W5, W7)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Build Phases -->
+  <h2>Build Phases</h2>
+
+  <!-- Phase 1 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 1: Foundation & Auth</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Users can register, log in, and have roles assigned.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>0.5</strong></td>
+          <td>Test harness (Vitest + test Postgres + beforeEach reset)</td>
+          <td class="risk-low">Low</td>
+          <td>None</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>AC0</strong></td>
+          <td>Auth infrastructure (users table, JWT, bcrypt, sessions)</td>
+          <td class="risk-low">Low</td>
+          <td>None</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>AC1</strong></td>
+          <td>Roles & permissions (fixed roles: admin/manager/member/viewer)</td>
+          <td class="risk-low">Low</td>
+          <td>AC0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 2: Access Control (Reference Pattern)</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Authorization foundation. The <code>can()</code> function is the security cornerstone — every protected endpoint calls it.</p>
+    <p class="phase-deliverable"><strong>⚠️ High Risk:</strong> If <code>can()</code> has bugs, security is compromised across the entire platform. Must be exhaustively tested.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>4</td>
+          <td><strong>AC2</strong></td>
+          <td>Policy functions (pure <code>can()</code> / <code>canTransition()</code>)</td>
+          <td class="risk-high">High</td>
+          <td>AC1</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>AC3</strong></td>
+          <td>Access middleware (route protection, permission injection)</td>
+          <td class="risk-medium">Medium</td>
+          <td>AC2, Entity Slice 1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 3: Entity Platform Core</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Users can define entities with fields, and create/read/update/delete records.</p>
+    <p class="phase-deliverable"><strong>⚠️ High Risk:</strong> Slice 4 (Record CRUD) — Dynamic validation against user-defined schemas with JSONB storage.</p>
+    <p class="phase-deliverable"><strong>Reference pattern:</strong> Slice 1 (entity-definitions) is the canonical template for all future slices.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>6</td>
+          <td><strong>0</strong></td>
+          <td>Project scaffolding (monorepo, TypeScript strict, ESLint, Prettier)</td>
+          <td class="risk-low">Low</td>
+          <td>None</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><strong>1</strong></td>
+          <td>Entity definition CRUD (establishes reference pattern)</td>
+          <td class="risk-low">Low</td>
+          <td>AC3</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><strong>2</strong></td>
+          <td>Field definition CRUD (discriminated union field types)</td>
+          <td class="risk-medium">Medium</td>
+          <td>Slice 1</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td><strong>3</strong></td>
+          <td>Schema registry service (caching, path resolution)</td>
+          <td class="risk-medium">Medium</td>
+          <td>Slice 2</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><strong>4</strong></td>
+          <td>Record CRUD (dynamic validation against schema)</td>
+          <td class="risk-high">High</td>
+          <td>Slice 3</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 4 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 4: Frontend Foundation</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Visual entity/field management and the reference picker — the universal field-selection mechanic reused by forms, views, and workflows.</p>
+    <p class="phase-deliverable"><strong>⚠️ High Risk:</strong> Slice 6 (Reference Picker) — Most complex UX component. Must handle drill-through relations, type-ahead search, and be intuitive for non-technical users.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>11</td>
+          <td><strong>5</strong></td>
+          <td>Frontend shell & entity management UI</td>
+          <td class="risk-low">Low</td>
+          <td>Slice 1-2 APIs</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td><strong>6</strong></td>
+          <td>Reference picker component (entity → field → drill-through)</td>
+          <td class="risk-high">High</td>
+          <td>Slice 3, Slice 5</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 5 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 5: Views & Forms</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Schema-driven forms and views. Users can create/edit records via generated forms and view them in configurable tables.</p>
+    <p class="phase-deliverable"><strong>⚠️ Foundational:</strong> VF1 (Field resolver) is used by forms, views, AND workflow actions.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>13</td>
+          <td><strong>VF0</strong></td>
+          <td>Field renderer primitives (per-type inputs/displays)</td>
+          <td class="risk-low">Low</td>
+          <td>Slice 5</td>
+        </tr>
+        <tr>
+          <td>14</td>
+          <td><strong>VF1</strong></td>
+          <td>Entity data source & field resolver</td>
+          <td class="risk-medium-high">Medium-High</td>
+          <td>Slice 3, VF0</td>
+        </tr>
+        <tr>
+          <td>15</td>
+          <td><strong>VF2</strong></td>
+          <td>Auto-generated create/edit forms</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>VF1</td>
+        </tr>
+        <tr>
+          <td>16</td>
+          <td><strong>VF3</strong></td>
+          <td>Record picker for relation fields</td>
+          <td class="risk-medium-high">Medium-High</td>
+          <td>VF2, Slice 6</td>
+        </tr>
+        <tr>
+          <td>17</td>
+          <td><strong>VF4</strong></td>
+          <td>Table view with configurable columns</td>
+          <td class="risk-medium">Medium</td>
+          <td>VF3</td>
+        </tr>
+        <tr>
+          <td>18</td>
+          <td><strong>VF5</strong></td>
+          <td>Sorting and filtering</td>
+          <td class="risk-medium">Medium</td>
+          <td>VF4</td>
+        </tr>
+        <tr>
+          <td>19</td>
+          <td><strong>VF6</strong></td>
+          <td>Detail view with related records</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>VF4</td>
+        </tr>
+        <tr>
+          <td>20</td>
+          <td><strong>VF7</strong></td>
+          <td>Form and view definition CRUD</td>
+          <td class="risk-low">Low</td>
+          <td>VF2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 6 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 6: Workflows</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> User-defined automation pipelines. "When an Invoice is created, send a notification" becomes possible.</p>
+    <p class="phase-deliverable"><strong>⚠️ High Risk:</strong> W5 (Execution Engine) — Orchestrates trigger → conditions → actions with retries and loop prevention.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>21</td>
+          <td><strong>W0</strong></td>
+          <td>Workflow infrastructure (BullMQ + Redis)</td>
+          <td class="risk-low">Low</td>
+          <td>Slice 4</td>
+        </tr>
+        <tr>
+          <td>22</td>
+          <td><strong>W1</strong></td>
+          <td>Workflow definition CRUD</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>W0</td>
+        </tr>
+        <tr>
+          <td>23</td>
+          <td><strong>W2</strong></td>
+          <td>Trigger listener (record events → workflow enqueue)</td>
+          <td class="risk-medium">Medium</td>
+          <td>W1, Slice 4</td>
+        </tr>
+        <tr>
+          <td>24</td>
+          <td><strong>W3</strong></td>
+          <td>Condition evaluator (condition trees, reference paths)</td>
+          <td class="risk-medium">Medium</td>
+          <td>W2, Slice 6</td>
+        </tr>
+        <tr>
+          <td>25</td>
+          <td><strong>W4</strong></td>
+          <td>Action executor (record CRUD actions)</td>
+          <td class="risk-medium">Medium</td>
+          <td>W3</td>
+        </tr>
+        <tr>
+          <td>26</td>
+          <td><strong>W5</strong></td>
+          <td>Workflow execution engine (orchestration, retries, loops)</td>
+          <td class="risk-high">High</td>
+          <td>W4</td>
+        </tr>
+        <tr>
+          <td>27</td>
+          <td><strong>W6</strong></td>
+          <td>Workflow builder UI (trigger/condition/action editors)</td>
+          <td class="risk-high">High</td>
+          <td>W1, Slice 6</td>
+        </tr>
+        <tr>
+          <td>28</td>
+          <td><strong>W7</strong></td>
+          <td>Run history UI (step-by-step timeline)</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>W5</td>
+        </tr>
+        <tr>
+          <td>29</td>
+          <td><strong>W8</strong></td>
+          <td>Scheduled and manual triggers</td>
+          <td class="risk-medium">Medium</td>
+          <td>W5</td>
+        </tr>
+        <tr>
+          <td>30</td>
+          <td><strong>W9</strong></td>
+          <td>Webhook and notification actions</td>
+          <td class="risk-medium">Medium</td>
+          <td>W5</td>
+        </tr>
+        <tr>
+          <td>31</td>
+          <td><strong>W10</strong></td>
+          <td>Workflow.run action + polish</td>
+          <td class="risk-low">Low</td>
+          <td>W9</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 7 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 7: Cross-Module Integration</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Unified rendering engine proven — same form/view components render entity records AND workflow data.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>32</td>
+          <td><strong>VF8</strong></td>
+          <td>Workflow input forms (manual trigger inputs)</td>
+          <td class="risk-medium">Medium</td>
+          <td>W8, VF2</td>
+        </tr>
+        <tr>
+          <td>33</td>
+          <td><strong>VF9</strong></td>
+          <td>Workflow run views (run history via view engine)</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>W7, VF4</td>
+        </tr>
+        <tr>
+          <td>34</td>
+          <td><strong>VF10</strong></td>
+          <td>Views & Forms polish & integration testing</td>
+          <td class="risk-low">Low</td>
+          <td>VF9</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 8 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 8: Advanced Access Control</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Per-workflow access control — the primary requirement. Users can control who can enter, run, edit, activate, and view logs for each workflow.</p>
+    <p class="phase-deliverable"><strong>⚠️ High Risk:</strong> AC4 (Workflow permissions) — Five independent permission types per workflow with correct inheritance and enforcement.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>35</td>
+          <td><strong>AC4</strong></td>
+          <td>Workflow permissions (enter/run/edit/activate/view_logs)</td>
+          <td class="risk-high">High</td>
+          <td>W1, AC3</td>
+        </tr>
+        <tr>
+          <td>36</td>
+          <td><strong>AC5</strong></td>
+          <td>Views & forms permissions (view/submit)</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>VF2, AC3</td>
+        </tr>
+        <tr>
+          <td>37</td>
+          <td><strong>AC6</strong></td>
+          <td>Admin UI for roles & permissions</td>
+          <td class="risk-medium">Medium</td>
+          <td>AC3</td>
+        </tr>
+        <tr>
+          <td>38</td>
+          <td><strong>AC7</strong></td>
+          <td>Per-workflow permission editor</td>
+          <td class="risk-medium">Low-Medium</td>
+          <td>AC4, W6</td>
+        </tr>
+        <tr>
+          <td>39</td>
+          <td><strong>AC8</strong></td>
+          <td>Workflow execution permissions UI</td>
+          <td class="risk-medium">Medium</td>
+          <td>AC4, W6</td>
+        </tr>
+        <tr>
+          <td>40</td>
+          <td><strong>AC9</strong></td>
+          <td>Access control polish & E2E testing</td>
+          <td class="risk-low">Low</td>
+          <td>AC8</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Phase 9 -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <span class="phase-title">Phase 9: Entity Platform Completion</span>
+      <span class="status-badge status-not-started">Not Started</span>
+    </div>
+    <p class="phase-deliverable"><strong>Delivers:</strong> Complete entity platform with relations, computed fields, and data portability.</p>
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: 0%"></div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Slice</th>
+          <th>Goal</th>
+          <th>Risk</th>
+          <th>Dependencies</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>41</td>
+          <td><strong>7</strong></td>
+          <td>Relation fields (cross-entity references)</td>
+          <td class="risk-medium">Medium</td>
+          <td>Slice 4, Slice 6</td>
+        </tr>
+        <tr>
+          <td>42</td>
+          <td><strong>8</strong></td>
+          <td>Computed fields (read-only derived values)</td>
+          <td class="risk-medium">Medium</td>
+          <td>Slice 7</td>
+        </tr>
+        <tr>
+          <td>43</td>
+          <td><strong>9</strong></td>
+          <td>Entity import/export</td>
+          <td class="risk-low">Low</td>
+          <td>Slice 4</td>
+        </tr>
+        <tr>
+          <td>44</td>
+          <td><strong>10</strong></td>
+          <td>Entity platform polish & integration testing</td>
+          <td class="risk-low">Low</td>
+          <td>Slice 9</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Risk Summary -->
+  <h2>Risk Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Risk Level</th>
+        <th>Slices</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="risk-high">High</td>
+        <td>AC2, AC4, Slice 4, Slice 6, W5, W6</td>
+        <td>Security foundation, core complexity, critical UX</td>
+      </tr>
+      <tr>
+        <td class="risk-medium-high">Medium-High</td>
+        <td>VF1, VF3</td>
+        <td>Foundational logic, high-impact UX</td>
+      </tr>
+      <tr>
+        <td class="risk-medium">Medium</td>
+        <td>AC3, AC6, AC8, Slice 2, 3, 7, 8, VF4, VF5, VF8, W2, W3, W4, W8, W9</td>
+        <td>Complex UI, integration points, foundational logic</td>
+      </tr>
+      <tr>
+        <td class="risk-low">Low</td>
+        <td>AC0, AC1, AC5, AC7, AC9, Slice 0, 1, 5, 9, 10, VF0, VF2, VF6, VF7, VF9, VF10, W0, W1, W7, W10</td>
+        <td>Standard patterns, polish work</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Critical Path -->
+  <h2>Critical Path</h2>
+  <div class="critical-path">
+    AC0 → AC1 → AC2 → AC3 → Slice 1 → Slice 2 → Slice 3 → Slice 4 → Slice 6 → VF1 → VF3 → W3 → W5
+  </div>
+
+  <!-- Blocking Decisions -->
+  <h2>Blocking Decisions</h2>
+  
+  <h3>Critical (blocks all work)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Decision</th>
+        <th>Question</th>
+        <th>Recommendation</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Entity Q1</td>
+        <td>Replacement, foundation, or separate project?</td>
+        <td>(b) Foundation layer</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>High Priority (blocks specific slices)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Decision</th>
+        <th>Question</th>
+        <th>Recommendation</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Entity Q3</td>
+        <td>Relation cardinality</td>
+        <td>(a) One-to-many only for v1</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Entity Q4</td>
+        <td>Display field constraints</td>
+        <td>(a) Simple types only</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Entity Q5</td>
+        <td>Field configuration beyond "required"</td>
+        <td>(a) Start minimal</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Workflow Q4</td>
+        <td>Scheduled trigger precision</td>
+        <td>(b) Cron + presets</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Workflow Q5</td>
+        <td>Webhook reliability</td>
+        <td>(b) Retry with backoff</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Workflow Q6</td>
+        <td>Run history retention</td>
+        <td>(b) Configurable per workflow</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Workflow</td>
+        <td>Redis infrastructure acceptable?</td>
+        <td>Yes (required for BullMQ)</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Workflow</td>
+        <td>Outbox pattern deferred to v2?</td>
+        <td>Yes (in-process for v1)</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Views Q3</td>
+        <td>Manual workflow input definition</td>
+        <td>(b) Explicit input schema</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Views Q4</td>
+        <td>Detail view vs edit form</td>
+        <td>(c) Hybrid (shared primitives)</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+      <tr>
+        <td>Views</td>
+        <td>Filter complexity for v1</td>
+        <td>AND-only</td>
+        <td class="decision-pending">⚠️ Pending</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Slice Tracker -->
+  <h2>Slice Completion Tracker</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Slice</th>
+        <th>Status</th>
+        <th>Started</th>
+        <th>Completed</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0.5</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Test harness</td></tr>
+      <tr><td>AC0</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Auth infrastructure</td></tr>
+      <tr><td>AC1</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Roles & permissions</td></tr>
+      <tr><td>AC2</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Policy functions</td></tr>
+      <tr><td>AC3</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Access middleware</td></tr>
+      <tr><td>0</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Project scaffolding</td></tr>
+      <tr><td>1</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Entity definition CRUD</td></tr>
+      <tr><td>2</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Field definition CRUD</td></tr>
+      <tr><td>3</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Schema registry</td></tr>
+      <tr><td>4</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Record CRUD</td></tr>
+      <tr><td>5</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Frontend shell</td></tr>
+      <tr><td>6</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Reference picker</td></tr>
+      <tr><td>VF0-VF10</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Views & Forms slices</td></tr>
+      <tr><td>W0-W10</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Workflow slices</td></tr>
+      <tr><td>AC4-AC9</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Advanced access control</td></tr>
+      <tr><td>7-10</td><td><span class="status-badge status-not-started">Not Started</span></td><td>—</td><td>—</td><td>Entity platform completion</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    Generated by progress-report skill • Workflow Platform Project • 2026-06-19T12:14:00+08:00
+  </div>
+</body>
+</html>
